@@ -3,7 +3,7 @@
 from importlib.metadata import version
 
 
-EXPECTED_MARKER_VERSION = "2.2.0"
+EXPECTED_MARKER_VERSION = "2.2.1"
 UNSUPPORTED_IMAGE_TYPES = {"image/x-wmf", "image/x-emf"}
 
 
