@@ -19,6 +19,15 @@ SMOKE_TEST = (
     "RUN python -c \"from marker.providers.powerpoint import PowerPointProvider; "
     "assert PowerPointProvider._handle_image.__module__ == 'sitecustomize'\""
 )
+LLM_SMOKE = (
+    "RUN python -c \"from marker.converters.pdf import PdfConverter; "
+    "assert PdfConverter.default_llm_service.__name__ == 'UnconfiguredLlmService'\""
+)
+LLM_PARSER_SMOKE = (
+    "RUN python -c \"from marker.config.parser import ConfigParser; "
+    "assert ConfigParser({'use_llm': True}).get_llm_service() is None; "
+    "assert ConfigParser({'use_llm': True, 'llm_service': 'x.y.Z'}).get_llm_service() == 'x.y.Z'\""
+)
 LLAMA_PATH = 'ENV PATH="/home/app/.local/llama.cpp:${PATH}"'
 LLAMA_SMOKE = "RUN llama-server --version"
 LLAMA_TAG = "ARG LLAMA_TAG=b11135"
@@ -59,6 +68,19 @@ class DockerfileTest(unittest.TestCase):
                 self.assertLess(path_position, copy_position)
                 self.assertLess(copy_position, pythonpath_position)
                 self.assertLess(pythonpath_position, smoke_position)
+
+    def test_all_images_swap_the_default_llm_service(self):
+        for filename in DOCKERFILES:
+            with self.subTest(filename=filename):
+                text = (ROOT / filename).read_text()
+                pythonpath_position = text.index(SET_PYTHONPATH)
+                smoke_position = text.index(SMOKE_TEST)
+                llm_position = text.index(LLM_SMOKE)
+                parser_position = text.index(LLM_PARSER_SMOKE)
+
+                self.assertLess(pythonpath_position, parser_position)
+                self.assertLess(smoke_position, parser_position)
+                self.assertLess(llm_position, parser_position)
 
 
 if __name__ == "__main__":

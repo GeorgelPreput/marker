@@ -9,6 +9,13 @@ services:
     volumes:
       - marker-cache:/home/app/.cache
 
+    # Uncomment to route marker's use_llm post-processing to an
+    # OpenAI-compatible endpoint (see README "LLM post-processing"):
+    # environment:
+    #   MARKER_OPENAI_API_KEY: ${MARKER_OPENAI_API_KEY}
+    #   MARKER_OPENAI_BASE_URL: "http://llm.example.com:8000/v1"
+    #   MARKER_OPENAI_MODEL: "my-model"
+
     # Uncomment to enable GPU access (requires nvidia-container-toolkit on the host):
     # deploy:
     #   resources:

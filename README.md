@@ -45,3 +45,26 @@ See [docs/building-locally.md](docs/building-locally.md) for the full walkthroug
 ```bash
 curl -X POST -F 'file=@/home/user/sample.pdf' http://localhost:8001/marker/upload > ~/sample.json
 ```
+
+## LLM post-processing (optional)
+
+Marker's `use_llm` post-processing can be pointed at any OpenAI-compatible
+endpoint (vLLM, LiteLLM, OpenRouter, ...) via environment variables on the
+container. Without them, `use_llm` requests use marker's stock Gemini service
+(set `GOOGLE_API_KEY`), or fail with a clear message in the container log.
+
+| Variable | Required | Effect |
+|----------|----------|--------|
+| `MARKER_OPENAI_API_KEY` | yes, together | Selects `OpenAIService` for all `use_llm` requests |
+| `MARKER_OPENAI_BASE_URL` | yes, together | OpenAI-compatible base URL, no trailing slash (e.g. `http://llm:8000/v1`) |
+| `MARKER_OPENAI_MODEL` | no | Model name; defaults to marker's `gpt-5-mini` |
+| `MARKER_OPENAI_IMAGE_FORMAT` | no | Image payload format; defaults to `png` for compatibility |
+
+Selection rule: both `MARKER_OPENAI_API_KEY` and `MARKER_OPENAI_BASE_URL` set
+routes `use_llm` to your endpoint; otherwise `GOOGLE_API_KEY` alone keeps the
+stock Gemini service; otherwise `use_llm` requests fail with an actionable
+error in the container log.
+
+Caveat: the endpoint must support structured outputs (`response_format` with
+a JSON schema), which marker uses for all LLM calls — see upstream
+[datalab-to/marker#985](https://github.com/datalab-to/marker/issues/985).
