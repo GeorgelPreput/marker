@@ -14,9 +14,9 @@ class ProjectVersionTest(unittest.TestCase):
                 with (ROOT / filename).open("rb") as project_file:
                     project = tomllib.load(project_file)["project"]
 
-                self.assertEqual(project["version"], "2.0.0")
-                self.assertIn("marker-pdf[full]==2.0.0", project["dependencies"])
-                self.assertIn("surya-ocr==0.22.1", project["dependencies"])
+                self.assertEqual(project["version"], "2.2.1")
+                self.assertIn("marker-pdf[full]==2.2.1", project["dependencies"])
+                self.assertIn("surya-ocr==0.24.0", project["dependencies"])
 
 
 if __name__ == "__main__":
